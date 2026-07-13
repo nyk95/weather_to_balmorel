@@ -1,0 +1,63 @@
+## -------------------------------- Elec demand model paramters -------------------------------- ##
+model_type : ['Dynamic',1] # Set model type : [Dynamic/Static, n_lags]
+#model_type : ['Static',0]
+
+## Variables
+T_breakpoint : [15,24] # Breakpoint for piece wise temperature function
+t_offset : 0 # Number of extra hours to include before simulation period to stabilize autoregressive effects
+clusters_per_degree_lat : 0.004 # Number of clusters per degree latitude span of the region
+
+# A list of exog regressor as list can be here
+exog_list : ['Intercept','HOD','DOW','Temperature','Daylength','Holiday','HOD_x_DOW','HOD_x_Temperature',HOD_x_Daylength]
+
+# Year selection for temperature clustering
+t_start_cluster : '2000'
+t_end_cluster : '2019'
+# Year selection for model fitting
+t_start_fit : '2016' 
+t_end_fit : '2018' 
+
+## -------------------------------- Space Heat demand model parameters  -------------------------------- ##
+T_set : 15 # Temperature threshold below which heating is turned on
+T_desired : 18 # Desired indoor temperature
+diurnal_structure : 'deg_hour' 
+    # deg_hour will just use temperature values as it is
+    # deg_day will use flat profile for the whole day
+    # when2heat will use diurnal profiles from when2heat : to do
+
+## -------------------------------- COP model parameters  -------------------------------- ##
+cop_eqn_par : {'air_source':[6.08, -0.09, 0.0005], # based on regression from manufactured data
+               'water_source':[19.97, -0.2, 0.0012], # based on regression from manufactured data
+               'ground_source':[10.29, -0.21, 0.0012]} # based on regression from manufactured data
+
+sink_temp_par : {'air': [40, -1], # average of literature
+                 'water': [50, 0], # it is assumed that water temperature is fixed to 50 °C, based on german filed experiments 
+                 'floor' : [30, -0.5]} # average of literature
+ 
+source_temp_par : {'air': [0, 1], # ERA5 2m temperature
+                   'water': [10-5, 0], # To account for the heat transfer from the ground to the brine, a temperature difference of 5 K is subtracted from the ERA5 ground temperature.
+                   'ground' : [-5, 1]} # a constant temperature of 10 °C and a temperature difference of 5 K for possible intermediate heat exchangers
+ 
+## -------------------------------- Time period selection -------------------------------- ##
+t_start_sim : '1982' # Start year selection for model simulation
+t_end_sim : '2021' # End year selection for model simulation
+
+## -------------------------------- Region selection -------------------------------- ##
+region_list : [DK1,DK2,FIN,DE4-E,DE4-N,DE4-S,DE4-W,NL,NO1,NO2,NO3,NO4,NO5,SE1,SE2,SE3,SE4,UK,EE,LV,LT,PL,BE,FR,IT,CH,AT,CZ,ES,PT]
+# elec demand model does is currently estimated at country level
+# use MOPO country shapefile when running elec demand model 
+country_list : [DK,FI,DE,NL,NO,SE,UK,EE,LV,LT,PL,BE,FR,IT,CH,AT,CZ,ES,PT]  
+
+## -------------------------------- Filepaths -------------------------------- ##
+model_output_folder : 'Data/simulation_results/' # Folder for storing demand model output
+measured_demand_folder : 'Data/input_data/electricity_demand/entsoe/' # Historical electricity demand data as measured by ENTSOE
+custom_holidays : 'Data/input_data/custom_holidays.xlsx' # List of custom holidays
+country_region_mapping : 'Data/input_data/region_country_map.csv' # needed for holiday package
+#temperature_file : 'Data/input_data/temperature/temperature_100km_2016_2019.csv' # Ambient temperature time series at each weather sample point
+temperature_file : 'Data/input_data/temperature/temperature_100km_1982_2021.csv' # Ambient temperature time series at each weather sample point
+#geo_polygon_file : 'Data/input_data/mopo_country_shapefile/mopo_country_shapefile.shp' # Polygons representing model regions
+geo_polygon_file : 'Data/input_data/balmorel_country_shapefile/Mathias_polygons/shapefiles/LowResolution_Onshore.gpkg' # Polygons representing model regions
+grid_file : 'Data/input_data/geo_grid_points/100kmgrid.xlsx' # Locations of weather sample points
+population_file : 'Data/input_data/population/JRC_GRID_2018/JRC_POPULATION_2018_25km.shp' # Population density of geography
+
+
